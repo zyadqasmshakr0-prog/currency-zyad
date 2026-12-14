@@ -2,14 +2,626 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>المحول الذكي</title>
 <style>
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0f172a; color: #facc15; font-family: sans-serif; display: flex; align-items: center; justify-content: center; text-align: center; }
-  iframe { width: 100%; height: 100%; border: none; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 14px 12px 32px;
+    background: #0b1120; color: #f8fafc;
+    font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+  .container { max-width: 540px; margin: 0 auto; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border: 1px solid rgba(250,204,21,0.35);
+    border-radius: 16px; padding: 16px; text-align: center;
+    margin-bottom: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+  .hero h1 { margin: 0; font-size: 1.35rem; color: #facc15; }
+  .hero p { margin: 5px 0 0; font-size: 0.82rem; color: #cbd5e1; }
+  .top-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .top-bar select, .top-bar button {
+    flex: 1; padding: 10px; border-radius: 10px;
+    border: 1px solid #334155; background: #1e293b; color: #fff;
+    font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  }
+  .top-bar button { flex: 0.65; background: #2563eb; border-color: #3b82f6; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .tab-btn {
+    flex: 1; padding: 11px 6px; border: 1px solid #334155;
+    border-radius: 12px; background: #1e293b; color: #cbd5e1;
+    font-weight: 700; font-size: 0.84rem; cursor: pointer;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #ca8a04, #eab308);
+    color: #0f172a; border-color: #facc15;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  label { display: block; font-size: 0.85rem; color: #cbd5e1; margin: 10px 0 5px; font-weight: 600; }
+  input[type=number], select {
+    width: 100%; padding: 12px; border-radius: 12px;
+    border: 1px solid #334155; background: #0f172a; color: #fff;
+    font-size: 1rem; font-weight: 600;
+  }
+  .row { display: flex; gap: 8px; align-items: flex-end; }
+  .row > div { flex: 1; }
+  .swap-btn {
+    width: 46px; height: 46px; border-radius: 12px; border: 1px solid #facc15;
+    background: #1e293b; color: #facc15; font-size: 1.25rem; font-weight: 800; cursor: pointer;
+  }
+  .result-card {
+    background: linear-gradient(135deg, #064e3b, #065f46);
+    border: 1px solid #34d399; border-radius: 16px;
+    padding: 16px; margin-top: 14px; color: #fff;
+  }
+  .result-num { font-size: 1.65rem; font-weight: 800; color: #fef08a; margin: 6px 0; }
+  .result-words {
+    background: rgba(0,0,0,0.25); padding: 10px 12px;
+    border-radius: 10px; font-size: 0.92rem; margin-top: 8px; line-height: 1.5;
+  }
+  .gold-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .gold-card {
+    background: linear-gradient(135deg, #422006, #713f12);
+    border: 1px solid #facc15; border-radius: 12px; padding: 12px; text-align: center;
+  }
+  .gold-k { font-size: 0.85rem; color: #fde047; font-weight: 700; }
+  .gold-p { font-size: 1.15rem; font-weight: 800; color: #fff; margin-top: 4px; }
+  .gold-box {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    border: 1px solid #facc15; border-radius: 16px; padding: 16px; margin-top: 12px;
+  }
+  .karat-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 10px; }
+  .k-mini {
+    background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+    padding: 8px 4px; text-align: center; font-size: 0.75rem;
+  }
+  .k-mini b { display: block; color: #facc15; font-size: 0.85rem; margin-top: 3px; }
+  .mode-row { display: flex; gap: 6px; margin: 12px 0 6px; }
+  .mode-btn {
+    flex: 1; padding: 9px; border-radius: 10px; border: 1px solid #334155;
+    background: #1e293b; color: #cbd5e1; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  }
+  .mode-btn.active { background: #312e81; border-color: #facc15; color: #fef08a; }
+  details { margin-top: 12px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px; }
+  summary { cursor: pointer; font-weight: 700; font-size: 0.85rem; color: #fde047; }
+  .save-btn {
+    width: 100%; margin-top: 10px; padding: 10px; border: none; border-radius: 10px;
+    background: #059669; color: #fff; font-weight: 700; cursor: pointer;
+  }
+  .status-bar {
+    margin-top: 16px; padding: 9px 12px; border-radius: 10px;
+    font-size: 0.78rem; text-align: center; font-weight: 700;
+  }
+  .st-on { background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.45); color: #34d399; }
+  .st-off { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4); color: #f87171; }
+  /* البوصلة */
+  .compass-box {
+    background: linear-gradient(145deg, #0f172a, #1e293b);
+    border: 1px solid rgba(250,204,21,0.4); border-radius: 20px;
+    padding: 16px; text-align: center; margin-top: 10px;
+  }
+  .dial-wrap { position: relative; width: 240px; height: 240px; margin: 12px auto; }
+  .pointer {
+    position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0; border-left: 9px solid transparent;
+    border-right: 9px solid transparent; border-top: 16px solid #facc15; z-index: 5;
+  }
+  #compass-svg { width: 240px; height: 240px; transition: transform 0.1s ease-out; }
+  .deg-txt { font-size: 1.9rem; font-weight: 800; color: #facc15; }
+  .dir-txt { font-size: 1.05rem; font-weight: 700; color: #38bdf8; margin-bottom: 6px; }
+  .qibla-badge {
+    padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; font-weight: 700;
+    background: rgba(250,204,21,0.14); border: 1px solid rgba(250,204,21,0.45); color: #fef08a;
+  }
+  .qibla-ok { background: rgba(16,185,129,0.28) !important; border-color: #10b981 !important; color: #6ee7b7 !important; }
+  .c-btns { display: flex; gap: 8px; margin-top: 12px; }
+  .c-btns button {
+    flex: 1; padding: 10px; border: none; border-radius: 10px;
+    color: #fff; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+  }
+  .slider-wrap { margin-top: 12px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 12px; font-size: 0.8rem; }
+  input[type=range] { width: 95%; accent-color: #facc15; margin-top: 6px; }
 </style>
 </head>
 <body>
-  <iframe src="https://currency-zyad.streamlit.app/?embed=true"></iframe>
+<div class="container">
+  <div class="hero">
+    <h1 id="t-title">💱 المحوّل الذكي الشامل</h1>
+    <p id="t-sub">محول العملات • أسعار وحاسبة الذهب • البوصلة والقبلة</p>
+  </div>
+
+  <div class="top-bar">
+    <select id="lang-sel" onchange="changeLang()">
+      <option value="ar">🌐 العربية 🇾🇪</option>
+      <option value="en">🌐 English 🇺🇸</option>
+    </select>
+    <button id="t-refresh" onclick="fetchLiveRates(true)">🔄 تحديث الآن</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('tab1', this)" id="tb1">💱 محول الصرف</button>
+    <button class="tab-btn" onclick="openTab('tab2', this)" id="tb2">🥇 الذهب</button>
+    <button class="tab-btn" onclick="openTab('tab3', this)" id="tb3">🧭 البوصلة</button>
+  </div>
+
+  <!-- التبويب 1: محول الصرف -->
+  <div id="tab1" class="panel active">
+    <label id="l-amount">💰 أدخل المبلغ:</label>
+    <input type="number" id="amount" value="100" step="any" oninput="calcCurrency()">
+
+    <div class="row">
+      <div>
+        <label id="l-from">من عملة:</label>
+        <select id="from-curr" onchange="calcCurrency()"></select>
+      </div>
+      <button class="swap-btn" onclick="swapCurr()" title="عكس">⇄</button>
+      <div>
+        <label id="l-to">إلى عملة:</label>
+        <select id="to-curr" onchange="calcCurrency()"></select>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div id="res-head" style="font-size:0.88rem; opacity:0.88;"></div>
+      <div id="res-num" class="result-num">0.00</div>
+      <div id="res-unit" style="font-size:0.82rem; color:#a7f3d0;"></div>
+      <div id="res-words" class="result-words"></div>
+    </div>
+
+    <details>
+      <summary id="t-local-cfg">⚙️ تعديل سعر الصرف المحلي (صنعاء / عدن)</summary>
+      <div class="row" style="margin-top:8px;">
+        <div>
+          <label>الدولار (صنعاء):</label>
+          <input type="number" id="in-sanaa" value="530">
+        </div>
+        <div>
+          <label>الدولار (عدن):</label>
+          <input type="number" id="in-aden" value="1650">
+        </div>
+      </div>
+      <button class="save-btn" onclick="saveLocalYemen()">حفظ الأسعار المحلية</button>
+    </details>
+
+    <div id="status-1" class="status-bar st-off"></div>
+  </div>
+
+  <!-- التبويب 2: الذهب -->
+  <div id="tab2" class="panel">
+    <label id="l-gcountry">🌍 اختر الدولة لعرض سعر الذهب:</label>
+    <select id="gold-country" onchange="calcGold()"></select>
+
+    <h3 id="gold-title" style="margin:12px 0 6px; font-size:1rem; color:#fde047;"></h3>
+    <div id="gold-cards" class="gold-grid"></div>
+
+    <div class="mode-row">
+      <button class="mode-btn active" id="m-money" onclick="setGoldMode('money')">💵 لدي مبلغ ⬅️ كم جرام؟</button>
+      <button class="mode-btn" id="m-weight" onclick="setGoldMode('weight')">⚖️ لدي وزن ⬅️ كم السعر؟</button>
+    </div>
+
+    <div class="row">
+      <div style="flex:1.6;">
+        <label id="l-ginput">أدخل المبلغ:</label>
+        <input type="number" id="gold-input" value="120000" step="any" oninput="calcGold()">
+      </div>
+      <div>
+        <label id="l-gkarat">العيار:</label>
+        <select id="gold-karat" onchange="calcGold()">
+          <option value="24">عيار 24</option>
+          <option value="22">عيار 22</option>
+          <option value="21">عيار 21</option>
+          <option value="18">عيار 18</option>
+          <option value="14">عيار 14</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="gold-box">
+      <div id="gold-ans" style="font-size:1.02rem; line-height:1.6;"></div>
+      <div id="gold-words" class="result-words"></div>
+    </div>
+
+    <div id="karat-comp" class="karat-strip"></div>
+    <div id="status-2" class="status-bar st-off"></div>
+  </div>
+
+  <!-- التبويب 3: البوصلة -->
+  <div id="tab3" class="panel">
+    <label id="l-city">📍 اختر مدينتك (لحساب القبلة حتى بدون GPS أو إنترنت):</label>
+    <select id="city-sel" onchange="onCityChange()"></select>
+
+    <div class="compass-box">
+      <div class="deg-txt" id="deg-text">0°</div>
+      <div class="dir-txt" id="dir-text">شمال (N)</div>
+      <div class="dial-wrap">
+        <div class="pointer"></div>
+        <svg id="compass-svg" viewBox="0 0 260 260">
+          <circle cx="130" cy="130" r="124" fill="#020617" stroke="#facc15" stroke-width="3"/>
+          <circle cx="130" cy="130" r="98" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
+          <text x="130" y="34" text-anchor="middle" fill="#ef4444" font-size="18" font-weight="800">ش N</text>
+          <text x="130" y="238" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="700">ج S</text>
+          <text x="228" y="136" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="700">ق E</text>
+          <text x="32" y="136" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="700">غ W</text>
+          <polygon points="130,52 120,130 140,130" fill="#ef4444"/>
+          <polygon points="130,208 120,130 140,130" fill="#94a3b8"/>
+          <circle cx="130" cy="130" r="9" fill="#facc15"/>
+          <g id="qibla-group" transform="rotate(0 130 130)">
+            <line x1="130" y1="130" x2="130" y2="42" stroke="#10b981" stroke-width="3" stroke-dasharray="5 3"/>
+            <circle cx="130" cy="36" r="11" fill="#10b981" stroke="#fef08a" stroke-width="2"/>
+            <text x="130" y="40" text-anchor="middle" fill="#fff" font-size="11">🕋</text>
+          </g>
+        </svg>
+      </div>
+      <div id="qibla-status" class="qibla-badge">🕋 زاوية القبلة: --°</div>
+      <div class="c-btns">
+        <button style="background:#2563eb;" onclick="enableCompass()">🧭 تفعيل المستشعر</button>
+        <button style="background:#059669;" onclick="getGPS()">📍 موقعي (GPS)</button>
+      </div>
+      <div class="slider-wrap">
+        <div>🎛️ التدوير اليدوي:</div>
+        <input type="range" id="manual-slider" min="0" max="359" value="0" oninput="updateHeading(this.value)">
+      </div>
+      <div id="sensor-msg" style="font-size:0.78rem; color:#94a3b8; margin-top:8px;">جاهز — تعمل البوصلة والقبلة بلا إنترنت.</div>
+    </div>
+    <div id="status-3" class="status-bar st-off"></div>
+  </div>
+</div>
+
+<script>
+const CURRENCIES = {
+  YER_SANAA: {flag:"🇾🇪", ar:"اليمن (صنعاء) - ريال يمني", en:"Yemen (Sana'a) - YER", c_ar:"اليمن (صنعاء)", c_en:"Yemen (Sana'a)", u_ar:"ريال يمني", u_en:"YER"},
+  YER_ADEN:  {flag:"🇾🇪", ar:"اليمن (عدن) - ريال يمني", en:"Yemen (Aden) - YER", c_ar:"اليمن (عدن)", c_en:"Yemen (Aden)", u_ar:"ريال يمني", u_en:"YER"},
+  SAR: {flag:"🇸🇦", ar:"السعودية - ريال سعودي", en:"Saudi Arabia - SAR", c_ar:"السعودية", c_en:"Saudi Arabia", u_ar:"ريال سعودي", u_en:"SAR"},
+  USD: {flag:"🇺🇸", ar:"أمريكا - دولار أمريكي", en:"USA - US Dollar", c_ar:"أمريكا", c_en:"USA", u_ar:"دولار أمريكي", u_en:"USD"},
+  AED: {flag:"🇦🇪", ar:"الإمارات - درهم إماراتي", en:"UAE - Dirham", c_ar:"الإمارات", c_en:"UAE", u_ar:"درهم إماراتي", u_en:"AED"},
+  EUR: {flag:"🇪🇺", ar:"أوروبا - يورو", en:"Europe - Euro", c_ar:"أوروبا", c_en:"Europe", u_ar:"يورو", u_en:"EUR"},
+  EGP: {flag:"🇪🇬", ar:"مصر - جنيه مصري", en:"Egypt - Pound", c_ar:"مصر", c_en:"Egypt", u_ar:"جنيه مصري", u_en:"EGP"},
+  KWD: {flag:"🇰🇼", ar:"الكويت - دينار كويتي", en:"Kuwait - Dinar", c_ar:"الكويت", c_en:"Kuwait", u_ar:"دينار كويتي", u_en:"KWD"},
+  OMR: {flag:"🇴🇲", ar:"عُمان - ريال عماني", en:"Oman - Rial", c_ar:"عُمان", c_en:"Oman", u_ar:"ريال عماني", u_en:"OMR"},
+  QAR: {flag:"🇶🇦", ar:"قطر - ريال قطري", en:"Qatar - Riyal", c_ar:"قطر", c_en:"Qatar", u_ar:"ريال قطري", u_en:"QAR"},
+  BHD: {flag:"🇧🇭", ar:"البحرين - دينار بحريني", en:"Bahrain - Dinar", c_ar:"البحرين", c_en:"Bahrain", u_ar:"دينار بحريني", u_en:"BHD"},
+  JOD: {flag:"🇯🇴", ar:"الأردن - دينار أردني", en:"Jordan - Dinar", c_ar:"الأردن", c_en:"Jordan", u_ar:"دينار أردني", u_en:"JOD"},
+  IQD: {flag:"🇮🇶", ar:"العراق - دينار عراقي", en:"Iraq - Dinar", c_ar:"العراق", c_en:"Iraq", u_ar:"دينار عراقي", u_en:"IQD"},
+  MAD: {flag:"🇲🇦", ar:"المغرب - درهم مغربي", en:"Morocco - Dirham", c_ar:"المغرب", c_en:"Morocco", u_ar:"درهم مغربي", u_en:"MAD"},
+  DZD: {flag:"🇩🇿", ar:"الجزائر - دينار جزائري", en:"Algeria - Dinar", c_ar:"الجزائر", c_en:"Algeria", u_ar:"دينار جزائري", u_en:"DZD"},
+  TND: {flag:"🇹🇳", ar:"تونس - دينار تونسي", en:"Tunisia - Dinar", c_ar:"تونس", c_en:"Tunisia", u_ar:"دينار تونسي", u_en:"TND"},
+  LBP: {flag:"🇱🇧", ar:"لبنان - ليرة لبنانية", en:"Lebanon - Pound", c_ar:"لبنان", c_en:"Lebanon", u_ar:"ليرة لبنانية", u_en:"LBP"},
+  GBP: {flag:"🇬🇧", ar:"بريطانيا - جنيه إسترليني", en:"UK - Pound", c_ar:"بريطانيا", c_en:"UK", u_ar:"جنيه إسترليني", u_en:"GBP"},
+  TRY: {flag:"🇹🇷", ar:"تركيا - ليرة تركية", en:"Turkey - Lira", c_ar:"تركيا", c_en:"Turkey", u_ar:"ليرة تركية", u_en:"TRY"},
+  JPY: {flag:"🇯🇵", ar:"اليابان - ين ياباني", en:"Japan - Yen", c_ar:"اليابان", c_en:"Japan", u_ar:"ين ياباني", u_en:"JPY"},
+  CNY: {flag:"🇨🇳", ar:"الصين - يوان صيني", en:"China - Yuan", c_ar:"الصين", c_en:"China", u_ar:"يوان صيني", u_en:"CNY"},
+  CHF: {flag:"🇨🇭", ar:"سويسرا - فرنك سويسري", en:"Switzerland - Franc", c_ar:"سويسرا", c_en:"Switzerland", u_ar:"فرنك سويسري", u_en:"CHF"},
+  CAD: {flag:"🇨🇦", ar:"كندا - دولار كندي", en:"Canada - Dollar", c_ar:"كندا", c_en:"Canada", u_ar:"دولار كندي", u_en:"CAD"},
+  AUD: {flag:"🇦🇺", ar:"أستراليا - دولار أسترالي", en:"Australia - Dollar", c_ar:"أستراليا", c_en:"Australia", u_ar:"دولار أسترالي", u_en:"AUD"}
+};
+
+const CITIES = {
+  "🇾🇪 صنعاء": [15.3694, 44.1910], "🇾🇪 عدن": [12.7855, 45.0187],
+  "🇾🇪 تعز": [13.5789, 44.0219], "🇾🇪 الحديدة": [14.7978, 42.9545],
+  "🇾🇪 المكلا": [14.5425, 49.1242], "🇸🇦 الرياض": [24.7136, 46.6753],
+  "🇸🇦 جدة": [21.4858, 39.1925], "🇦🇪 دبي": [25.2048, 55.2708],
+  "🇪🇬 القاهرة": [30.0444, 31.2357], "🇰🇼 الكويت": [29.3759, 47.9774],
+  "🇴🇲 مسقط": [23.5880, 58.3829], "🇶🇦 الدوحة": [25.2854, 51.5310]
+};
+
+const DEFAULT_CACHE = {
+  rates: {
+    USD:1, YER_SANAA:530, YER_ADEN:1650, SAR:3.75, AED:3.67, EUR:0.92, GBP:0.79,
+    EGP:48.5, KWD:0.307, OMR:0.385, QAR:3.64, BHD:0.376, JOD:0.709, MAD:9.9,
+    DZD:134, TND:3.1, LBP:89500, IQD:1310, JPY:152, CNY:7.24, CHF:0.88, CAD:1.38, AUD:1.52, TRY:34.2
+  },
+  gold_usd_oz: 2650,
+  last_updated: "بيانات مدمجة (بانتظار أول اتصال بالإنترنت)"
+};
+
+let state = JSON.parse(localStorage.getItem("smart_conv_cache") || "null") || JSON.parse(JSON.stringify(DEFAULT_CACHE));
+let isOnline = false;
+let lang = "ar";
+let goldMode = "money";
+let userLat = 15.3694, userLon = 44.1910, qiblaAngle = 0, qiblaDist = 0, currentHeading = 0;
+
+function saveState() { localStorage.setItem("smart_conv_cache", JSON.stringify(state)); }
+
+// تفقيط الأرقام بالعربية
+function arUnder1000(n) {
+  const ones = ["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"];
+  const teens = ["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+  const tens = ["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+  const hundreds = ["","مئة","مئتان","ثلاثمئة","أربعمئة","خمسمئة","ستمئة","سبعمئة","ثمانمئة","تسعمئة"];
+  let parts = [];
+  let h = Math.floor(n / 100), rem = n % 100;
+  if (h) parts.push(hundreds[h]);
+  if (rem >= 10 && rem < 20) parts.push(teens[rem - 10]);
+  else {
+    let o = rem % 10, t = Math.floor(rem / 10);
+    if (o) parts.push(ones[o]);
+    if (t) parts.push(tens[t]);
+  }
+  return parts.join(" و");
+}
+
+function numToArabic(num) {
+  num = Math.floor(Math.abs(num));
+  if (num === 0) return "صفر";
+  const scales = [
+    [1e9, "مليار", "ملياران", "مليارات"],
+    [1e6, "مليون", "مليونان", "ملايين"],
+    [1e3, "ألف", "ألفان", "آلاف"]
+  ];
+  let parts = [];
+  for (let [val, s1, s2, sp] of scales) {
+    if (num >= val) {
+      let c = Math.floor(num / val);
+      num %= val;
+      if (c === 1) parts.push(s1);
+      else if (c === 2) parts.push(s2);
+      else if (c <= 10) parts.push(arUnder1000(c) + " " + sp);
+      else parts.push(arUnder1000(c) + " " + s1);
+    }
+  }
+  if (num > 0) parts.push(arUnder1000(num));
+  return parts.join(" و");
+}
+
+function spellNumber(value, unit) {
+  const rounded = Math.round(value * 100) / 100;
+  const intPart = Math.floor(rounded);
+  const fracPart = Math.round((rounded - intPart) * 100);
+  if (lang === "ar") {
+    let txt = `${numToArabic(intPart)} ${unit}`;
+    if (fracPart > 0) txt += ` و${numToArabic(fracPart)} من المئة`;
+    return txt;
+  } else {
+    return `${rounded.toLocaleString("en-US", {maximumFractionDigits:2})} ${unit}`;
+  }
+}
+
+function populateSelects() {
+  const fSel = document.getElementById("from-curr");
+  const tSel = document.getElementById("to-curr");
+  const gSel = document.getElementById("gold-country");
+  const prevF = fSel.value || "USD", prevT = tSel.value || "YER_SANAA", prevG = gSel.value || "YER_SANAA";
+  fSel.innerHTML = tSel.innerHTML = gSel.innerHTML = "";
+  for (const [code, info] of Object.entries(CURRENCIES)) {
+    const label = `${info.flag} ${lang === "ar" ? info.ar : info.en}`;
+    fSel.add(new Option(label, code));
+    tSel.add(new Option(label, code));
+    gSel.add(new Option(label, code));
+  }
+  fSel.value = prevF; tSel.value = prevT; gSel.value = prevG;
+
+  const cSel = document.getElementById("city-sel");
+  if (!cSel.options.length) {
+    for (const city of Object.keys(CITIES)) cSel.add(new Option(city, city));
+  }
+}
+
+function updateStatusBars() {
+  const gCode = document.getElementById("gold-country").value || "YER_SANAA";
+  const gInfo = CURRENCIES[gCode];
+  const gName = lang === "ar" ? gInfo.c_ar : gInfo.c_en;
+  const setBar = (id, arTxt, enTxt) => {
+    const el = document.getElementById(id);
+    if (isOnline) {
+      el.className = "status-bar st-on";
+      el.innerText = lang === "ar" ? `🟢 متصل بالإنترنت — ${arTxt} حالياً` : `🟢 Online — ${enTxt} live now`;
+    } else {
+      el.className = "status-bar st-off";
+      el.innerText = lang === "ar"
+        ? `🔴 غير متصل بالإنترنت — ${arTxt} (آخر تحديث: ${state.last_updated})`
+        : `🔴 Offline — ${enTxt} (Last synced: ${state.last_updated})`;
+    }
+  };
+  setBar("status-1", "أسعار الصرف محدثة", "Exchange rates");
+  setBar("status-2", `سعر الذهب في ${gName}`, `Gold price in ${gName}`);
+  setBar("status-3", "البوصلة الذكية جاهزة", "Smart compass ready");
+}
+
+function calcCurrency() {
+  const amt = parseFloat(document.getElementById("amount").value) || 0;
+  const f = document.getElementById("from-curr").value;
+  const t = document.getElementById("to-curr").value;
+  const rF = state.rates[f] || 1, rT = state.rates[t] || 1;
+  const res = (amt / rF) * rT;
+  const unitR = (1 / rF) * rT;
+  const fInfo = CURRENCIES[f], tInfo = CURRENCIES[t];
+  const uT = lang === "ar" ? tInfo.u_ar : tInfo.u_en;
+  const uF = lang === "ar" ? fInfo.u_ar : fInfo.u_en;
+
+  document.getElementById("res-head").innerText = `${fInfo.flag} ${amt.toLocaleString()} ${uF} =`;
+  document.getElementById("res-num").innerText = `${tInfo.flag} ${res.toLocaleString(undefined, {maximumFractionDigits:2})} ${uT}`;
+  document.getElementById("res-unit").innerText = `1 ${f} = ${unitR.toLocaleString(undefined, {maximumFractionDigits:4})} ${t}`;
+  document.getElementById("res-words").innerHTML = `📝 <b>${lang==="ar"?"كتابةً:":"In words:"}</b> ${spellNumber(res, uT)}`;
+}
+
+function swapCurr() {
+  const f = document.getElementById("from-curr"), t = document.getElementById("to-curr");
+  const tmp = f.value; f.value = t.value; t.value = tmp;
+  calcCurrency();
+}
+
+function saveLocalYemen() {
+  state.rates.YER_SANAA = parseFloat(document.getElementById("in-sanaa").value) || 530;
+  state.rates.YER_ADEN = parseFloat(document.getElementById("in-aden").value) || 1650;
+  saveState(); calcCurrency(); calcGold();
+}
+
+function setGoldMode(m) {
+  goldMode = m;
+  document.getElementById("m-money").classList.toggle("active", m === "money");
+  document.getElementById("m-weight").classList.toggle("active", m === "weight");
+  document.getElementById("l-ginput").innerText = m === "money"
+    ? (lang === "ar" ? "أدخل المبلغ:" : "Enter Budget:")
+    : (lang === "ar" ? "أدخل الوزن بالجرام:" : "Enter Weight (g):");
+  document.getElementById("gold-input").value = m === "money" ? 120000 : 10;
+  calcGold();
+}
+
+function calcGold() {
+  const code = document.getElementById("gold-country").value || "YER_SANAA";
+  const info = CURRENCIES[code];
+  const rate = state.rates[code] || 1;
+  const unit = lang === "ar" ? info.u_ar : info.u_en;
+  const cName = lang === "ar" ? info.c_ar : info.c_en;
+  const g24 = (state.gold_usd_oz / 31.1034768) * rate;
+  const karats = [24, 22, 21, 18, 14];
+  const prices = {};
+  karats.forEach(k => prices[k] = g24 * (k / 24));
+
+  document.getElementById("gold-title").innerText = isOnline
+    ? (lang === "ar" ? `🥇 سعر الجرام في ${info.flag} ${cName} حالياً` : `🥇 Live Gold/g in ${info.flag} ${cName}`)
+    : (lang === "ar" ? `🥇 سعر الجرام في ${info.flag} ${cName}` : `🥇 Gold/g in ${info.flag} ${cName}`);
+
+  document.getElementById("gold-cards").innerHTML = [24, 22, 21, 18].map(k => `
+    <div class="gold-card">
+      <div class="gold-k">${lang==="ar"?"عيار":"Karat"} ${k}</div>
+      <div class="gold-p">${prices[k].toLocaleString(undefined, {maximumFractionDigits:1})}</div>
+      <div style="font-size:0.75rem; opacity:0.85;">${unit}</div>
+    </div>
+  `).join("");
+
+  const val = parseFloat(document.getElementById("gold-input").value) || 0;
+  const selK = parseInt(document.getElementById("gold-karat").value);
+
+  if (goldMode === "money") {
+    const grams = prices[selK] > 0 ? val / prices[selK] : 0;
+    document.getElementById("gold-ans").innerHTML = lang === "ar"
+      ? `✨ بمبلغ <b>${val.toLocaleString()} ${unit}</b> ستحصل على <span style="color:#facc15;font-size:1.3rem;"><b>${grams.toFixed(2)} جرام</b></span> من الذهب <b>عيار ${selK}</b>`
+      : `✨ With <b>${val.toLocaleString()} ${unit}</b> you get <span style="color:#facc15;font-size:1.3rem;"><b>${grams.toFixed(2)} g</b></span> of <b>${selK}K</b> gold`;
+    document.getElementById("gold-words").innerHTML = `📝 <b>${lang==="ar"?"كتابةً:":"In words:"}</b> ${spellNumber(grams, lang==="ar"?"جرام":"grams")}`;
+    document.getElementById("karat-comp").innerHTML = karats.map(k => `
+      <div class="k-mini">${lang==="ar"?"عيار":"K"}${k}<b>${(val/prices[k]).toFixed(2)} ${lang==="ar"?"جم":"g"}</b></div>
+    `).join("");
+  } else {
+    const total = val * prices[selK];
+    document.getElementById("gold-ans").innerHTML = lang === "ar"
+      ? `⚖️ سعر <b>${val} جرام</b> (عيار ${selK}): <div class="result-num">${total.toLocaleString(undefined,{maximumFractionDigits:2})} ${unit}</div>`
+      : `⚖️ Price of <b>${val}g</b> (${selK}K): <div class="result-num">${total.toLocaleString(undefined,{maximumFractionDigits:2})} ${unit}</div>`;
+    document.getElementById("gold-words").innerHTML = `📝 <b>${lang==="ar"?"كتابةً:":"In words:"}</b> ${spellNumber(total, unit)}`;
+    document.getElementById("karat-comp").innerHTML = "";
+  }
+  updateStatusBars();
+}
+
+async function fetchLiveRates(manual) {
+  try {
+    const r = await fetch("https://api.exchangerate-api.com/v4/latest/USD");
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    if (d && d.rates) {
+      const sanaa = state.rates.YER_SANAA || 530;
+      const aden = state.rates.YER_ADEN || 1650;
+      state.rates = d.rates;
+      state.rates.YER_SANAA = sanaa;
+      state.rates.YER_ADEN = aden;
+      try {
+        const gr = await fetch("https://api.gold-api.com/price/XAU");
+        if (gr.ok) {
+          const gd = await gr.json();
+          if (gd && gd.price > 1000) state.gold_usd_oz = gd.price;
+        }
+      } catch(e){}
+      const now = new Date();
+      state.last_updated = now.toLocaleDateString("en-CA") + " | " + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      isOnline = true;
+      saveState();
+    }
+  } catch (e) {
+    isOnline = false;
+  }
+  calcCurrency(); calcGold(); updateStatusBars();
+}
+
+// البوصلة والقبلة
+function toRad(d){ return d * Math.PI / 180; }
+function toDeg(r){ return r * 180 / Math.PI; }
+function calcQibla(lat, lon) {
+  const kLat = toRad(21.422487), kLon = toRad(39.826206);
+  const phi = toRad(lat), lam = toRad(lon), dLon = kLon - lam;
+  const y = Math.sin(dLon), x = Math.cos(phi)*Math.tan(kLat) - Math.sin(phi)*Math.cos(dLon);
+  qiblaAngle = (toDeg(Math.atan2(y, x)) + 360) % 360;
+  const dLat = kLat - phi;
+  const a = Math.sin(dLat/2)**2 + Math.cos(phi)*Math.cos(kLat)*Math.sin(dLon/2)**2;
+  qiblaDist = Math.round(2 * 6371 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+  document.getElementById("qibla-group").setAttribute("transform", `rotate(${qiblaAngle} 130 130)`);
+  updateQiblaBadge();
+}
+function updateQiblaBadge() {
+  const b = document.getElementById("qibla-status");
+  const diff = Math.abs(((currentHeading - qiblaAngle + 540) % 360) - 180);
+  if (diff <= 6) {
+    b.classList.add("qibla-ok");
+    b.innerText = `✨ أنت متجه نحو القبلة تماماً! (${Math.round(qiblaAngle)}°) — ${qiblaDist} كم`;
+  } else {
+    b.classList.remove("qibla-ok");
+    b.innerText = `🕋 زاوية القبلة: ${Math.round(qiblaAngle)}° | المسافة لمكة: ${qiblaDist} كم`;
+  }
+}
+function updateHeading(deg) {
+  currentHeading = ((parseFloat(deg) % 360) + 360) % 360;
+  document.getElementById("compass-svg").style.transform = `rotate(${-currentHeading}deg)`;
+  document.getElementById("deg-text").innerText = `${Math.round(currentHeading)}°`;
+  const dirs = ["شمال (N)","شمال شرق (NE)","شرق (E)","جنوب شرق (SE)","جنوب (S)","جنوب غرب (SW)","غرب (W)","شمال غرب (NW)"];
+  document.getElementById("dir-text").innerText = dirs[Math.round(currentHeading / 45) % 8];
+  updateQiblaBadge();
+}
+function onCityChange() {
+  const c = CITIES[document.getElementById("city-sel").value];
+  if (c) { userLat = c[0]; userLon = c[1]; calcQibla(userLat, userLon); }
+}
+function handleOrient(e) {
+  let h = (typeof e.webkitCompassHeading === "number") ? e.webkitCompassHeading : (typeof e.alpha === "number" ? 360 - e.alpha : null);
+  if (h !== null) {
+    document.getElementById("manual-slider").value = Math.round(h);
+    updateHeading(h);
+    document.getElementById("sensor-msg").innerText = "✅ مستشعر البوصلة يعمل مباشرة";
+  }
+}
+function enableCompass() {
+  if ("ondeviceorientationabsolute" in window) window.addEventListener("deviceorientationabsolute", handleOrient, true);
+  else if ("ondeviceorientation" in window) window.addEventListener("deviceorientation", handleOrient, true);
+  document.getElementById("sensor-msg").innerText = "✅ جاري قراءة المستشعر... حرّك الهاتف";
+}
+function getGPS() {
+  if (!navigator.geolocation) return;
+  document.getElementById("sensor-msg").innerText = "⏳ جاري تحديد موقعك...";
+  navigator.geolocation.getCurrentPosition(p => {
+    userLat = p.coords.latitude; userLon = p.coords.longitude;
+    calcQibla(userLat, userLon);
+    document.getElementById("sensor-msg").innerText = `📍 تم تحديد موقعك (${userLat.toFixed(3)}, ${userLon.toFixed(3)})`;
+  }, () => { document.getElementById("sensor-msg").innerText = "⚠️ تعذر الوصول للـ GPS، تم استخدام المدينة المختارة."; });
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+}
+function changeLang() {
+  lang = document.getElementById("lang-sel").value;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.getElementById("t-title").innerText = lang === "ar" ? "💱 المحوّل الذكي الشامل" : "💱 Smart Global Converter";
+  document.getElementById("tb1").innerText = lang === "ar" ? "💱 محول الصرف" : "💱 Currency";
+  document.getElementById("tb2").innerText = lang === "ar" ? "🥇 الذهب" : "🥇 Gold";
+  document.getElementById("tb3").innerText = lang === "ar" ? "🧭 البوصلة" : "🧭 Compass";
+  document.getElementById("t-refresh").innerText = lang === "ar" ? "🔄 تحديث الآن" : "🔄 Refresh";
+  populateSelects(); calcCurrency(); calcGold(); updateStatusBars();
+}
+
+window.addEventListener("online", () => fetchLiveRates(false));
+window.addEventListener("offline", () => { isOnline = false; updateStatusBars(); });
+
+document.getElementById("in-sanaa").value = state.rates.YER_SANAA || 530;
+document.getElementById("in-aden").value = state.rates.YER_ADEN || 1650;
+populateSelects();
+calcQibla(userLat, userLon);
+calcCurrency();
+calcGold();
+updateStatusBars();
+fetchLiveRates(false);
+</script>
 </body>
 </html>
